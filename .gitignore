@@ -28,6 +28,12 @@ wheels/
 # Environment variables
 .env
 
+# Markdown docs (keep only README.md)
+*.md
+!README.md
+!data/README.md
+!Real-estate-manager/README.md
+
 # Logs
 logs/
 *.log
