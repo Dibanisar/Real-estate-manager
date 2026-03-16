@@ -1,0 +1,10 @@
+intent,entity_name,entity_type,required,description,examples
+lease_question,topic,string,false,The topic being asked about,"pets, parking, guests, noise, smoking, painting"
+personal_data,data_type,enum,false,Type of personal data requested,"lease_end, payment_info, debit_order, all"
+complaint,category,enum,true,Category of complaint,"noise, maintenance, neighbor, billing, other"
+complaint,description,string,true,Detailed description of the complaint,My neighbor plays loud music every night
+complaint,urgency,enum,true,Urgency level,"low, medium, high"
+maintenance_request,issue_type,enum,true,Type of maintenance issue,"plumbing, electrical, hvac, appliance, structural, other"
+maintenance_request,location,string,true,Location of the issue,"kitchen, bathroom, bedroom, living room"
+maintenance_request,description,string,true,Detailed description of the issue,The kitchen sink is leaking badly
+maintenance_request,urgency,enum,true,Urgency level,"low, medium, high, emergency"

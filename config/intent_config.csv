@@ -1,0 +1,37 @@
+intent,utterance,confidence_weight
+lease_question,What's the pet policy?,1.0
+lease_question,Can I have pets?,1.0
+lease_question,Are pets allowed?,1.0
+lease_question,What are the parking rules?,1.0
+lease_question,Can I paint the walls?,1.0
+lease_question,What's the guest policy?,1.0
+lease_question,Are overnight guests allowed?,1.0
+lease_question,What are the noise rules?,1.0
+lease_question,When is rent due?,1.0
+lease_question,What's the smoking policy?,1.0
+personal_data,When does my lease end?,1.0
+personal_data,What's my lease end date?,1.0
+personal_data,How much is my rent?,1.0
+personal_data,What's my payment amount?,1.0
+personal_data,When is my next payment?,1.0
+personal_data,Is my debit order active?,1.0
+personal_data,What's my account status?,1.0
+personal_data,Show me my lease information,1.0
+complaint,I want to file a complaint,1.0
+complaint,I have a complaint about my neighbor,1.0
+complaint,The noise is too loud,1.0
+complaint,My neighbor is being disruptive,1.0
+complaint,There's a problem with billing,1.0
+complaint,I was charged incorrectly,1.0
+complaint,I'm not happy with the service,1.0
+complaint,This is unacceptable,1.0
+maintenance_request,My sink is leaking,1.0
+maintenance_request,The AC isn't working,1.0
+maintenance_request,I need maintenance,1.0
+maintenance_request,Something is broken,1.0
+maintenance_request,The toilet is clogged,1.0
+maintenance_request,Light switch doesn't work,1.0
+maintenance_request,There's a leak in the bathroom,1.0
+maintenance_request,The heater is broken,1.0
+maintenance_request,My fridge stopped working,1.0
+maintenance_request,The door won't close properly,1.0
