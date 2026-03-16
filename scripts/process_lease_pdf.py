@@ -2,11 +2,11 @@
 
 import os
 import sys
-import re
 from pathlib import Path
 from typing import List, Dict
 
 from dotenv import load_dotenv
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -53,84 +53,50 @@ def extract_text_from_pdf(pdf_path: str) -> str:
         sys.exit(1)
 
 
-def chunk_by_sections(text: str) -> List[Dict[str, str]]:
+def chunk_by_sections(text: str, chunk_size: int = 800, chunk_overlap: int = 100) -> List[Dict[str, str]]:
     """
-    Chunk text by sections (numbered or titled).
-    
+    Chunk text using RecursiveCharacterTextSplitter.
+
+    Tries to split on paragraph breaks, then newlines, then sentences,
+    then words — preserving semantic meaning at each level.
+
     Args:
         text: Full lease text
-        
+        chunk_size: Target characters per chunk
+        chunk_overlap: Overlap between consecutive chunks to preserve context
+
     Returns:
         List of chunks with content and section info
     """
-    chunks = []
-    
-    # Try to find numbered sections (e.g., "1.0 TITLE", "1. TITLE", "Section 1:")
-    section_pattern = r'(?:^|\n)(?:Section\s+)?(\d+\.?\d*)\s+([A-Z][A-Z\s]+?)(?:\n|$)'
-    matches = list(re.finditer(section_pattern, text, re.MULTILINE))
-    
-    if matches:
-        logger.info(f"Found {len(matches)} sections")
-        
-        for i, match in enumerate(matches):
-            section_num = match.group(1)
-            section_title = match.group(2).strip()
-            
-            # Get content until next section
-            start = match.end()
-            end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-            content = text[start:end].strip()
-            
-            if content:
-                chunks.append({
-                    "section": f"{section_num} {section_title}",
-                    "content": content
-                })
-    else:
-        # Fallback: chunk by pages
-        logger.info("No clear sections found, chunking by pages")
-        page_pattern = r'\[Page (\d+)\]\n(.*?)(?=\[Page \d+\]|$)'
-        matches = re.finditer(page_pattern, text, re.DOTALL)
-        
-        for match in matches:
-            page_num = match.group(1)
-            content = match.group(2).strip()
-            
-            if content:
-                chunks.append({
-                    "section": f"Page {page_num}",
-                    "content": content
-                })
-    
-    logger.info(f"Created {len(chunks)} chunks")
-    return chunks
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        separators=["\n\n", "\n", ". ", " ", ""],
+        length_function=len,
+    )
 
+    raw_chunks = splitter.split_text(text)
 
-def chunk_by_size(text: str, max_words: int = 400) -> List[Dict[str, str]]:
-    """
-    Chunk text by word count (fallback method).
-    
-    Args:
-        text: Full text
-        max_words: Maximum words per chunk
-        
-    Returns:
-        List of chunks
-    """
-    words = text.split()
     chunks = []
-    
-    for i in range(0, len(words), max_words):
-        chunk_words = words[i:i + max_words]
-        content = " ".join(chunk_words)
-        
+    for i, chunk in enumerate(raw_chunks):
+        # Try to derive a section label from the first line of the chunk
+        first_line = chunk.strip().splitlines()[0][:60] if chunk.strip() else f"Chunk {i + 1}"
         chunks.append({
-            "section": f"Chunk {i // max_words + 1}",
-            "content": content
+            "section": first_line,
+            "content": chunk.strip()
         })
-    
-    logger.info(f"Created {len(chunks)} chunks by size")
+
+    logger.info(f"RecursiveCharacterTextSplitter created {len(chunks)} chunks "
+                f"(size={chunk_size}, overlap={chunk_overlap})")
     return chunks
+
+
+def chunk_by_size(text: str, chunk_size: int = 800, chunk_overlap: int = 100) -> List[Dict[str, str]]:
+    """
+    Fallback: same RecursiveCharacterTextSplitter with tighter size.
+    Kept for API compatibility with load_lease_chromadb.py.
+    """
+    return chunk_by_sections(text, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
 
 
 def load_into_weaviate(chunks: List[Dict[str, str]]):
